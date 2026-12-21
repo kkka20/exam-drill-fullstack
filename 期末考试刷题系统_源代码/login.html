@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登录 · 刷题宝典</title>
+<link rel="icon" type="image/svg+xml" href="/assets/app-icon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: linear-gradient(135deg, #f7f9f6 0%, #e8f3ee 100%);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .auth-card {
+    background: #fff; border-radius: 18px;
+    box-shadow: 0 12px 40px rgba(24,118,91,.15);
+    width: 100%; max-width: 400px; padding: 36px 32px;
+  }
+  .auth-logo {
+    text-align: center; margin-bottom: 22px;
+  }
+  .auth-logo svg { display: block; margin: 0 auto 10px; }
+  .auth-logo h1 { font-size: 22px; color: #18765b; margin: 0; }
+  .auth-logo p { color: #8a9a93; font-size: 13px; margin: 4px 0 0; }
+  .tabs { display: flex; margin-bottom: 20px;
+    border-bottom: 2px solid #eef2f0; }
+  .tab { flex: 1; padding: 10px; background: none; border: none;
+    font-size: 15px; color: #8a9a93; cursor: pointer;
+    border-bottom: 2px solid transparent; margin-bottom: -2px;
+    transition: all .2s; }
+  .tab.active { color: #18765b; border-bottom-color: #18765b; font-weight: 600; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 13px; color: #4a5a53;
+    margin-bottom: 6px; }
+  .form-group input {
+    width: 100%; padding: 11px 13px; font-size: 14px;
+    border: 1px solid #d6e0db; border-radius: 9px;
+    outline: none; transition: border-color .2s;
+  }
+  .form-group input:focus { border-color: #18765b; }
+  .form-group .err { color: #d9534f; font-size: 12px; margin-top: 4px;
+    min-height: 16px; display: block; }
+  .btn-submit {
+    width: 100%; padding: 12px; background: #18765b; color: #fff;
+    border: none; border-radius: 9px; font-size: 15px; cursor: pointer;
+    transition: background .2s; margin-top: 6px;
+  }
+  .btn-submit:hover { background: #135f49; }
+  .btn-submit:disabled { background: #a8c4ba; cursor: not-allowed; }
+  .auth-msg { text-align: center; font-size: 13px; margin-top: 12px;
+    min-height: 18px; }
+  .auth-msg.ok { color: #2e9e6b; }
+  .auth-msg.fail { color: #d9534f; }
+  .switch-hint { text-align: center; font-size: 13px; color: #8a9a93;
+    margin-top: 16px; }
+  .switch-hint a { color: #18765b; cursor: pointer; text-decoration: none; }
+  .hidden { display: none !important; }
+  .file-warn {
+    width: 100%; max-width: 400px; margin-bottom: 16px;
+    background: #fff3cd; border: 1px solid #ffe08a; color: #8a6d1f;
+    padding: 12px 16px; border-radius: 10px; font-size: 13px; line-height: 1.6;
+  }
+  .file-warn b { color: #b8860b; }
+  .file-warn a { color: #18765b; font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="file-warn hidden" id="file-warn">
+    <b>⚠ 当前是直接双击打开的文件（file:// 模式），注册和登录无法使用。</b><br>
+    本系统是带数据库的 Web 应用，必须通过后端访问。请在浏览器地址栏输入：<br>
+    <a href="http://127.0.0.1:5000/login" target="_blank">http://127.0.0.1:5000/login</a>
+  </div>
+  <div class="auth-card">
+    <div class="auth-logo">
+      <svg width="48" height="48" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="13" fill="#18765b"/>
+        <path d="M7 12q6-1 12 3v16q-5-4-12-3zm26 0q-6-1-12 3v16q5-4 12-3z" fill="#fffdf1"/>
+        <path fill="#ffbb54" d="M17 11q0-7 10-6-1 8-10 6M25 13l4-1v10l-2-1-2 2Z"/>
+      </svg>
+      <h1>刷题宝典</h1>
+      <p>数据库实训版 · 让每一次练习都有迹可循</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-pane="login">登录</button>
+      <button class="tab" data-pane="register">注册</button>
+    </div>
+
+    <!-- 登录表单 -->
+    <form id="form-login" autocomplete="off">
+      <div class="form-group">
+        <label for="login-user">用户名</label>
+        <input type="text" id="login-user" placeholder="请输入用户名" maxlength="50" required autocomplete="username">
+        <span class="err" id="err-login-user"></span>
+      </div>
+      <div class="form-group">
+        <label for="login-pass">密码</label>
+        <input type="password" id="login-pass" placeholder="请输入密码" maxlength="128" required autocomplete="current-password">
+        <span class="err" id="err-login-pass"></span>
+      </div>
+      <button type="submit" class="btn-submit">登 录</button>
+      <div class="auth-msg" id="msg-login"></div>
+    </form>
+
+    <!-- 注册表单 -->
+    <form id="form-register" class="hidden" autocomplete="off">
+      <div class="form-group">
+        <label for="reg-user">用户名</label>
+        <input type="text" id="reg-user" placeholder="3-50 个字符" minlength="3" maxlength="50" required autocomplete="username">
+        <span class="err" id="err-reg-user"></span>
+      </div>
+      <div class="form-group">
+        <label for="reg-pass">密码</label>
+        <input type="password" id="reg-pass" placeholder="至少 6 位" minlength="6" maxlength="128" required autocomplete="new-password">
+        <span class="err" id="err-reg-pass"></span>
+      </div>
+      <div class="form-group">
+        <label for="reg-pass2">确认密码</label>
+        <input type="password" id="reg-pass2" placeholder="再次输入密码" minlength="6" maxlength="128" required autocomplete="new-password">
+        <span class="err" id="err-reg-pass2"></span>
+      </div>
+      <button type="submit" class="btn-submit">注 册</button>
+      <div class="auth-msg" id="msg-register"></div>
+    </form>
+
+    <div class="switch-hint">
+      <span id="hint-login">还没有账号？<a id="to-register">立即注册</a></span>
+      <span id="hint-register" class="hidden">已有账号？<a id="to-login">返回登录</a></span>
+    </div>
+    <p class="switch-hint">本机演示账号<br>管理员：admin / admin12345<br>学生：test / 123456</p>
+  </div>
+
+<script>
+(function () {
+  var csrfToken = '';
+  var sessionReady = location.protocol === 'file:' ? Promise.resolve() : fetch('/api/session').then(function (response) {
+    return response.json();
+  }).then(function (data) {
+    if (!data.ok) throw new Error(data.msg || '无法建立会话');
+    csrfToken = data.csrf_token;
+  });
+  sessionReady.catch(function () {});
+  // 检测是否为双击 file:// 打开：是则显示提示并禁用提交按钮
+  if (location.protocol === 'file:') {
+    var w = document.getElementById('file-warn');
+    if (w) w.classList.remove('hidden');
+    document.querySelectorAll('.btn-submit').forEach(function (b) { b.disabled = true; });
+  }
+
+  var tabs = document.querySelectorAll('.tab');
+  var formLogin = document.getElementById('form-login');
+  var formRegister = document.getElementById('form-register');
+  var hintLogin = document.getElementById('hint-login');
+  var hintRegister = document.getElementById('hint-register');
+
+  function showPane(name) {
+    tabs.forEach(function (t) {
+      t.classList.toggle('active', t.dataset.pane === name);
+    });
+    formLogin.classList.toggle('hidden', name !== 'login');
+    formRegister.classList.toggle('hidden', name !== 'register');
+    hintLogin.classList.toggle('hidden', name !== 'login');
+    hintRegister.classList.toggle('hidden', name !== 'register');
+    // 切换面板时清空提示与校验状态（避免残留）
+    document.querySelectorAll('.err').forEach(function (e) { e.textContent = ''; });
+    document.querySelectorAll('.auth-msg').forEach(function (e) {
+      e.textContent = ''; e.className = 'auth-msg';
+    });
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { showPane(t.dataset.pane); });
+  });
+  document.getElementById('to-register').addEventListener('click', function () { showPane('register'); });
+  document.getElementById('to-login').addEventListener('click', function () { showPane('login'); });
+
+  function setMsg(el, text, type) {
+    el.textContent = text;
+    el.className = 'auth-msg' + (type ? ' ' + type : '');
+  }
+  function setErr(id, text) { document.getElementById(id).textContent = text; }
+
+  // 统一请求：区分「网络真断了」和「后端返回 500/非 JSON」，给出准确提示
+  function requestJson(url, body) {
+    return sessionReady.then(function () { return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+      body: JSON.stringify(body)
+    }); }).then(function (r) {
+      return r.json().then(function (data) {
+        if (!r.ok) throw new Error(data.msg || '请求失败，请稍后重试');
+        return data;
+      });
+    });
+  }
+
+  // ---------- 登录 ----------
+  formLogin.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var u = document.getElementById('login-user').value.trim();
+    var p = document.getElementById('login-pass').value;
+    var ok = true;
+    setErr('err-login-user', ''); setErr('err-login-pass', '');
+    if (!u) { setErr('err-login-user', '请输入用户名'); ok = false; }
+    if (!p) { setErr('err-login-pass', '请输入密码'); ok = false; }
+    if (!ok) return;
+    var btn = formLogin.querySelector('.btn-submit');
+    btn.disabled = true; btn.textContent = '登录中...';
+    setMsg(document.getElementById('msg-login'), '', '');
+    requestJson('/api/login', { username: u, password: p }).then(function (d) {
+      if (d.ok) {
+        setMsg(document.getElementById('msg-login'), '登录成功，正在跳转...', 'ok');
+        setTimeout(function () { location.href = '/'; }, 600);
+      } else {
+        setMsg(document.getElementById('msg-login'), d.msg || '登录失败', 'fail');
+        btn.disabled = false; btn.textContent = '登 录';
+      }
+    }).catch(function (err) {
+      setMsg(document.getElementById('msg-login'), err.message || '网络错误，请检查后端是否启动', 'fail');
+      btn.disabled = false; btn.textContent = '登 录';
+    });
+  });
+
+  // ---------- 注册 ----------
+  formRegister.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var u = document.getElementById('reg-user').value.trim();
+    var p = document.getElementById('reg-pass').value;
+    var p2 = document.getElementById('reg-pass2').value;
+    var ok = true;
+    setErr('err-reg-user', ''); setErr('err-reg-pass', ''); setErr('err-reg-pass2', '');
+    if (u.length < 3) { setErr('err-reg-user', '用户名至少 3 个字符'); ok = false; }
+    if (p.length < 6) { setErr('err-reg-pass', '密码至少 6 位'); ok = false; }
+    if (p !== p2) { setErr('err-reg-pass2', '两次密码不一致'); ok = false; }
+    if (!ok) return;
+    var btn = formRegister.querySelector('.btn-submit');
+    btn.disabled = true; btn.textContent = '注册中...';
+    setMsg(document.getElementById('msg-register'), '', '');
+    requestJson('/api/register', { username: u, password: p }).then(function (d) {
+      btn.disabled = false; btn.textContent = '注 册';
+      if (d.ok) {
+        setMsg(document.getElementById('msg-register'), '注册成功，请登录', 'ok');
+        setTimeout(function () { showPane('login');
+          document.getElementById('login-user').value = u; }, 800);
+      } else {
+        setMsg(document.getElementById('msg-register'), d.msg || '注册失败', 'fail');
+      }
+    }).catch(function (err) {
+      setMsg(document.getElementById('msg-register'), err.message || '网络错误，请检查后端是否启动', 'fail');
+      btn.disabled = false; btn.textContent = '注 册';
+    });
+  });
+})();
+</script>
+</body>
+</html>

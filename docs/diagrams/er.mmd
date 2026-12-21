@@ -1,0 +1,13 @@
+erDiagram
+    users ||--o{ question_banks : creates
+    question_banks ||--o{ questions : contains
+    questions ||--o{ question_options : has
+    users ||--o{ answer_records : submits
+    questions ||--o{ answer_records : receives
+    users ||--o{ user_question_states : owns
+    questions ||--o{ user_question_states : tracks
+    question_banks {
+        BIGINT id PK
+        BIGINT created_by FK
+        VARCHAR visibility "shared/private"
+    }

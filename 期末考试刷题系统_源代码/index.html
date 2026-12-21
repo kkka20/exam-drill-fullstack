@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>刷题宝典 · 我的题库</title>
+<meta name="theme-color" content="#f7f9f6">
+<link rel="icon" type="image/svg+xml" href="app-icon.svg">
+<link rel="apple-touch-icon" href="app-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <button class="brand" id="brand-home" aria-label="刷题宝典首页">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="#18765b"/><path d="M7 12q6-1 12 3v16q-5-4-12-3zm26 0q-6-1-12 3v16q5-4 12-3z" fill="#fffdf1"/><path fill="#ffbb54" d="M17 11q0-7 10-6-1 8-10 6M25 13l4-1v10l-2-1-2 2Z"/></svg>刷题宝典
+  </button>
+  <nav class="main-nav" aria-label="学习导航">
+    <button id="btn-home" data-icon="books">我的题库</button>
+    <button id="nav-errors" data-icon="error">错题本</button>
+    <button id="nav-marks" data-icon="mark">我的标记</button>
+  </nav>
+  <div class="top-actions">
+    <button id="btn-import" data-icon="upload">导入题目</button>
+    <button id="btn-manage" data-icon="settings">题库管理</button>
+    <details class="menu" id="data-menu"><summary data-icon="database">数据管理<span data-icon="down"></span></summary>
+      <div class="menu-list">
+        <button id="btn-backup" data-icon="download">备份全部</button>
+        <button id="btn-restore" data-icon="upload">恢复备份</button>
+        <button id="btn-export" data-icon="book">导出当前题库</button>
+      </div>
+    </details>
+    <input type="file" class="file-input" id="restore-input" accept=".json">
+    <button id="btn-help" aria-label="使用帮助" title="使用帮助" data-icon="help"></button>
+  </div>
+</header>
+
+<div id="app">
+  <!-- 主页：题库列表 -->
+  <main id="view-home">
+    <div class="home-hero">
+      <img class="scene" src="forest.svg" alt="">
+      <div class="hero-copy">
+        <div class="hero-date" data-icon="sun"><span id="today"></span></div>
+        <h1>今天，<span>刷点题</span>吧！</h1>
+        <p id="welcome"></p>
+        <div class="hero-actions"><button class="primary-btn" id="hero-start"></button><button id="hero-demo" data-icon="play">体验示例</button></div>
+      </div>
+    </div>
+    <div class="dashboard" id="dashboard"></div>
+    <div id="library-section">
+      <div class="home-head">
+        <h2>我的题库 <small id="lib-count"></small></h2>
+        <div class="layout-switch"><button id="view-grid" data-icon="grid" aria-label="卡片视图"></button><button id="view-rows" data-icon="rows" aria-label="列表视图"></button></div>
+        <button class="primary-btn" id="btn-new-lib" data-icon="plus">新建题库</button>
+      </div>
+      <div class="lib-grid" id="lib-grid"></div>
+    </div>
+    <div class="home-head"><h2>快速导入</h2><button id="import-guide" data-icon="help">格式说明</button></div>
+    <div class="quick-links">
+      <button data-quick="file"><span class="art doc"><i></i><b data-icon="file"></b></span><span><strong>文件导入</strong><small>Word、PDF、Excel 等</small></span><span data-icon="right"></span></button>
+      <button data-quick="paste"><span class="art text"><i></i><b data-icon="text"></b></span><span><strong>粘贴文本</strong><small>直接复制粘贴题目</small></span><span data-icon="right"></span></button>
+    </div>
+    <footer data-icon="shield">题库和进度保存在本机浏览器，建议定期备份</footer>
+  </main>
+
+  <!-- 刷题视图 -->
+  <main id="view-quiz" class="hidden">
+    <div class="quiz-toolbar" id="quiz-toolbar">
+      <button class="lib-crumb" id="btn-crumb" data-icon="left"><b id="crumb-name">当前题库</b></button>
+      <div class="quiz-controls">
+        <button class="mini-btn" id="btn-shuffle" data-icon="shuffle">重新打乱</button>
+        <button class="mini-btn" id="btn-card" data-icon="grid">答题卡</button>
+      </div>
+    </div>
+    <div class="practice-settings">
+      <div class="mode-tabs" id="practice-modes" aria-label="练习范围">
+        <button data-mode="all">全部题目</button><button data-mode="unanswered">未做题</button><button id="btn-wrong" data-mode="wrong">错题复习 <span id="wrong-badge">0</span></button><button data-mode="flagged">已标记</button>
+      </div>
+      <label><select id="practice-order" aria-label="练习顺序"><option value="sequential">顺序练习</option><option value="random">随机练习</option></select></label>
+    </div>
+    <div class="quiz-layout">
+    <aside id="progress-aside">
+      <div class="progress-panel">
+        <span class="plabel">练习进度</span>
+        <span class="pnum" id="pnum">0 <small>/ 0 题</small></span>
+        <div class="progress-track"><div class="progress-fill" id="pfill"></div></div>
+        <span class="progress-pct" id="ppct">0%</span>
+      </div>
+    <div class="session-stats" id="session-stats" aria-live="polite"></div>
+    <div id="mini-card"></div>
+    </aside>
+    <div class="practice-main">
+    <div id="question-container"></div>
+    <div class="nav-bar" id="nav-bar">
+      <button id="btn-prev">← 上一题</button>
+      <button id="btn-next">下一题 →</button>
+    </div>
+    <p class="keyboard-hint">快捷键：← → 切题 · A–H 选择 · Enter 提交 / 下一题 · 空格看答案</p>
+    </div></div>
+  </main>
+
+  <!-- 题库管理视图 -->
+  <section id="view-manage" class="hidden">
+    <div class="manage-head">
+      <h2>题库管理</h2>
+      <span class="spacer"></span>
+      <input class="search-box" id="search-box" placeholder="搜索题干、答案或解析…">
+      <button class="primary-btn" id="btn-add-one" data-icon="plus">手动添加</button>
+      <button class="mini-btn" id="btn-reset-progress">重置练习进度</button>
+      <button class="mini-btn" id="btn-clear">清空题库</button>
+      <button class="mini-btn" id="btn-back-quiz">← 返回刷题</button>
+    </div>
+    <div class="stat-chips" id="stat-chips"></div>
+    <div class="tlist" id="tlist"></div>
+    <div class="manage-pagination" id="manage-pagination"></div>
+  </section>
+</div>
+
+<div class="modal hidden" id="modal-info">
+  <div class="modal-box sm">
+    <div class="modal-head"><h3 id="info-title"></h3><button class="x" data-close="modal-info">×</button></div>
+    <div class="modal-body" id="info-body"></div>
+  </div>
+</div>
+
+<!-- 新建/重命名题库弹窗 -->
+<div class="modal hidden" id="modal-lib">
+  <div class="modal-box sm">
+    <div class="modal-head"><h3 id="lib-modal-title">新建题库</h3><button class="x" data-close="modal-lib">×</button></div>
+      <div class="modal-body">
+      <label for="lib-name-input">题库名称</label>
+      <input class="name-input" id="lib-name-input" maxlength="40" placeholder="请输入科目或题库名称">
+      <div id="existing-libs"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost-btn" data-close="modal-lib">取消</button>
+      <button class="primary-btn" id="btn-save-lib">创建</button>
+    </div>
+  </div>
+</div>
+
+<!-- 导入弹窗 -->
+<div class="modal hidden" id="modal-import">
+  <div class="modal-box">
+    <div class="modal-head"><h3>导入题目</h3><button class="x" data-close="modal-import">×</button></div>
+    <div class="modal-body">
+      <div class="import-session hidden" id="import-session">
+        本次已导入 <b id="session-count">0</b> 道题，题库共 <b id="session-total">0</b> 道。可继续选择下一个文件。
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="paste">粘贴文本</button>
+        <button class="tab" data-tab="file">上传文件</button>
+        <button class="tab" data-tab="wordpdf">Word / PDF</button>
+        <button class="tab" data-tab="json">JSON / 示例</button>
+      </div>
+
+      <!-- 粘贴文本 -->
+      <div class="tab-pane" data-pane="paste">
+        <div class="hint">
+          从 Word 或网页复制题目，保留题号、选项和答案。
+          <button id="btn-insert-demo">填入完整示例</button>
+        </div>
+        <textarea class="big-textarea" id="paste-area" aria-label="题目文本" placeholder="在此粘贴题目，例如：&#10;&#10;1. 中国的首都是哪座城市？&#10;A. 北京&#10;B. 上海&#10;答案：A&#10;解析：中华人民共和国首都是北京。"></textarea>
+      </div>
+
+      <!-- 上传文件 -->
+      <div class="tab-pane hidden" data-pane="file">
+        <button class="drop-zone" id="drop-zone" data-icon="upload">点击选择文件，或拖放到这里<small>DOC、DOCX、PDF、XLSX、XLS、CSV、TSV、TXT、MD、JSON</small></button>
+        <input type="file" class="file-input" id="file-input" multiple accept=".txt,.md,.json,.csv,.tsv,.xlsx,.xls,.docx,.pdf,.doc">
+        <div id="file-names" style="margin-top:12px;font-size:13px;color:var(--muted)"></div>
+        <button class="mini-btn" id="btn-folder" data-icon="folder">选择整个文件夹</button>
+        <p class="hint">支持批量导入。Word 正文解析无需联网；PDF、Excel 解析需联网加载组件。文档需包含可复制的文字，暂不支持照片和扫描件。</p>
+        <input type="file" class="file-input" id="folder-input" webkitdirectory directory multiple>
+      </div>
+
+      <!-- Word / PDF -->
+      <div class="tab-pane hidden" data-pane="wordpdf">
+        <div class="hint">
+          支持旧版 DOC 和新版 DOCX，Word 正文解析无需联网。提取后请在「粘贴文本」中核对题目与答案；PDF 解析需联网加载组件。
+        </div>
+        <button class="drop-zone" id="drop-zone-doc" data-icon="file">选择 Word 或 PDF 文档<small>支持 .doc、.docx 和文字版 .pdf</small></button>
+        <input type="file" class="file-input" id="doc-input" accept=".doc,.docx,.pdf">
+        <div id="doc-status" style="margin-top:12px;font-size:13px;color:var(--muted)"></div>
+      </div>
+
+      <!-- JSON / 示例 -->
+
+      <div class="tab-pane hidden" data-pane="json">
+        <div class="hint">可直接粘贴题目对象数组（JSON），或载入示例题库快速体验。字段：type,question,options,answer,analysis</div>
+        <textarea class="big-textarea" id="json-area" placeholder='[{"type":"single","question":"...","options":["A...","B..."],"answer":"A","analysis":"..."}]'></textarea>
+        <button class="mini-btn" id="btn-load-example" style="margin-top:10px">载入示例题库</button>
+      </div>
+      <div class="import-tools">
+        <label><input type="checkbox" id="chk-dedupe" checked> 自动跳过重复题</label>
+        <button class="mini-btn" id="btn-preview-import">预览识别结果</button>
+      </div>
+      <div id="import-preview" class="import-preview hidden" aria-live="polite"></div>
+    </div>
+    <div class="modal-foot">
+      <label style="margin-right:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px">
+        <input type="checkbox" id="chk-replace"> <span id="replace-label-text">清空旧题库（仅首次）</span>
+      </label>
+      <button class="ghost-btn" data-close="modal-import">取消</button>
+      <button class="ghost-btn" id="btn-import-more">导入并继续</button>
+      <button class="primary-btn" id="btn-import-done">完成导入</button>
+    </div>
+  </div>
+</div>
+
+<!-- 答题卡弹窗 -->
+<div class="modal hidden" id="modal-card">
+  <div class="modal-box sm">
+    <div class="modal-head"><h3>答题卡</h3><button class="x" data-close="modal-card">×</button></div>
+    <div class="modal-body">
+      <div class="card-grid" id="card-grid"></div>
+      <div class="card-legend">
+        <span><i style="background:#fff;border:1px solid #e6eaf2"></i>未做</span>
+        <span><i style="background:#e8edff"></i>已做</span>
+        <span><i style="background:#e7f8ed"></i>正确</span>
+        <span><i style="background:#fdecec"></i>错误</span>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="primary-btn" data-close="modal-card">完成</button></div>
+  </div>
+</div>
+
+<!-- 单题编辑弹窗 -->
+<div class="modal hidden" id="modal-edit">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="edit-title">添加题目</h3><button class="x" data-close="modal-edit">×</button></div>
+    <div class="modal-body" id="edit-body"></div>
+    <div class="modal-foot">
+      <button class="ghost-btn" data-close="modal-edit">取消</button>
+      <button class="primary-btn" id="btn-save-edit">保存</button>
+    </div>
+  </div>
+</div>
+
+<div id="storage-warning" class="storage-warning hidden" role="alert"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/cfb.min.js"></script>
+<script src="vendor/mammoth.browser.min.js"></script>
+<script src="word-reader.js"></script>
+<script src="parser.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+后端隔离库检查
+PASS 匿名页面拦截
+PASS 匿名接口拦截
+PASS CSRF令牌校验
+PASS 错误密码
+PASS 重复用户名
+PASS 注册角色不可伪造
+PASS 登录 reviewstudent
+PASS 注册后是学生
+PASS 登录 admin
+PASS 登录 test
+PASS 登录 student2
+PASS 管理员页面 /
+PASS 管理员页面 /manage
+PASS 管理员页面 /editor
+PASS 管理员页面 /practice
+PASS 管理员页面 /records
+PASS 学生管理页拦截
+PASS 学生写接口拦截
+PASS 学生用户列表拦截
+PASS 题库必填校验
+PASS 题库新增入库
+PASS 题库修改
+PASS 草稿题库不向学生展示
+PASS 选择题选项和答案保存
+PASS 组合筛选
+PASS 题目页码越界自动归位
+PASS 空结果分页为第一页
+PASS 非法页码拒绝
+PASS 非法编号拒绝
+PASS 题干非空
+PASS 选项范围校验
+PASS 日期逆序拒绝记录查询
+PASS 日期逆序拒绝统计查询
+PASS 非法日期拒绝
+PASS 同日起止日期可查询
+PASS 答案解析不提前下发
+PASS 草稿写入
+PASS 草稿恢复
+PASS 标记写入
+PASS 学习状态隔离
+PASS UUID规范化可保存
+PASS 后端返回真实作答与版本
+PASS 后端判错
+PASS 不同UUID文本幂等
+PASS 重试不把新选择冒充原提交
+PASS 重复请求只有一条历史
+PASS 答错自动收录
+PASS 提交清空草稿
+PASS 历史用户隔离
+PASS 历史越界页码自动归位
+PASS 空历史越界页码归位
+PASS 答对移出错题
+PASS 历史题目禁止删除
+PASS 题目修改
+PASS 旧版本修改拒绝
+PASS 旧版本作答拒绝
+PASS 幂等返回原题目版本
+PASS 历史快照保持原题干
+PASS 多选题判分
+PASS 判断题判分和正确答案
+PASS 填空题判分
+PASS 主观题不自动判分
+PASS 大题不自动判分
+PASS 正确率排除主观题
+PASS 坏题拒绝整批导入
+PASS 坏题导致整批回滚
+PASS 批内导入去重
+PASS 库内导入去重
+PASS 无历史题目删除
+PASS 空题库删除
+PASS 七条外键
+PASS 验收SQL可执行
+PASS 重复初始化保留历史
+PASS 退出清除会话
+PASS 后端语法
+{"passed": 75, "database": "exam_drill_review_1a28ab0d", "summary": {"accuracy": 80.0, "attempts": 7, "correct": 4.0, "graded": 5, "practiced": 6, "wrong": 0}}
+
+前端逻辑检查
+PASS 异步表单双击只执行一次
+PASS 表单完成后解除忙状态
+PASS 普通提交后恢复按钮
+PASS 已完成作答不重复提交
+PASS 草稿保存失败不重绘题目
+PASS 失败保留输入内容
+PASS 失败保持题目位置
+PASS 失败恢复原按钮状态
+PASS 失败显示保留提示
+PASS 题目加载失败也保留当前输入
+PASS 切题时锁定输入
+PASS 并发切题只请求一次
+PASS 成功后更新位置
+PASS 忽略越界和当前题跳转
+PASS 题目新版本不沿用旧判分
+PASS 旧版本结果缓存清除
+PASS 同版本结果保留
+PASS 幂等重试显示服务器原始作答
+PASS 缓存保存题目版本
+PASS 提交失败恢复选项
+PASS 提交失败可以重试
+PASS 幂等旧版结果不展示在新题干下
+{"passed":22}

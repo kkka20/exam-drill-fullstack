@@ -1,0 +1,115 @@
+PASS 迁移测试使用旧表结构
+PASS 登录 admin
+PASS 登录 test
+PASS 登录 student2
+PASS 升级不重置账号密码
+PASS 旧题库自动保留为共享
+PASS 学生管理页可访问
+PASS 学生编辑页可访问
+PASS 学生管理列表不包含共享题库
+PASS 学生不得创建共享题库
+PASS 学生不得修改共享题库
+PASS 学生不得删除共享题库
+PASS 学生不得导入共享题库
+PASS 匿名不得导入私有题库
+PASS 无令牌不得导入
+PASS 创建私有题库并事务导入
+PASS 可读取 /api/banks
+PASS 可见范围和所有者不能伪造
+PASS 可读取 /api/banks?manage=1
+PASS 私有库本人可管理
+PASS 私有库题数正确
+PASS 可读取 /api/questions?bank_id=4&manage=1
+PASS 本人练习可查私有题
+PASS 普通接口不提前返回私有答案
+PASS 本人编辑可读取私有答案
+PASS 可读取 /api/banks
+PASS 另一学生题库列表不可见
+PASS 另一学生名称搜索不可见
+PASS 可读取 /api/banks?manage=1
+PASS 另一学生管理列表不可见
+PASS 可读取 /api/questions?size=100
+PASS 另一学生全局题目查询不可见
+PASS 另一学生猜编号不能读取 /api/questions?bank_id=4
+PASS 另一学生猜编号不能读取 /api/questions?bank_id=4&manage=1
+PASS 另一学生猜编号不能读取 /api/questions/13
+PASS 另一学生猜编号不能读取 /api/questions/13?edit=1
+PASS 另一学生猜编号不能读取 /api/records?bank_id=4
+PASS 另一学生猜编号不能读取 /api/stats?bank_id=4
+PASS 另一学生不能写入 /api/banks/4
+PASS 另一学生不能写入 /api/banks/4
+PASS 另一学生不能写入 /api/banks/4/import
+PASS 另一学生不能写入 /api/questions
+PASS 另一学生不能写入 /api/questions/13
+PASS 另一学生不能写入 /api/questions/13
+PASS 另一学生不能写入 /api/questions/13/state
+PASS 另一学生不能写入 /api/questions/13/answers
+PASS 可读取 /api/banks
+PASS 管理员题库列表不可见
+PASS 管理员名称搜索不可见
+PASS 可读取 /api/banks?manage=1
+PASS 管理员管理列表不可见
+PASS 可读取 /api/questions?size=100
+PASS 管理员全局题目查询不可见
+PASS 管理员猜编号不能读取 /api/questions?bank_id=4
+PASS 管理员猜编号不能读取 /api/questions?bank_id=4&manage=1
+PASS 管理员猜编号不能读取 /api/questions/13
+PASS 管理员猜编号不能读取 /api/questions/13?edit=1
+PASS 管理员猜编号不能读取 /api/records?bank_id=4
+PASS 管理员猜编号不能读取 /api/stats?bank_id=4
+PASS 管理员不能写入 /api/banks/4
+PASS 管理员不能写入 /api/banks/4
+PASS 管理员不能写入 /api/banks/4/import
+PASS 管理员不能写入 /api/questions
+PASS 管理员不能写入 /api/questions/13
+PASS 管理员不能写入 /api/questions/13
+PASS 管理员不能写入 /api/questions/13/state
+PASS 管理员不能写入 /api/questions/13/answers
+PASS 不能将私有题库发布成共享
+PASS 本人可以修改私有题库
+PASS 可读取 /api/banks
+PASS 私有题库所有者不能改给他人
+PASS 选择判断填空跨次和批内去重
+PASS 可读取 /api/banks
+PASS 无答案整批拒绝
+PASS 可读取 /api/banks
+PASS 新题库导入失败不留空库
+PASS 空批次拒绝
+PASS 超过500题拒绝
+PASS 追加失败整批回滚
+PASS 私有判断题判分显示正确答案
+PASS 可读取 /api/questions?scope=wrong
+PASS 私有错题可复习
+PASS 私有标记可保存
+PASS 可读取 /api/questions?scope=bookmarked
+PASS 私有标记筛选有效
+PASS 私有记录本人可见
+PASS 私有统计本人可见
+PASS 管理员记录不泄露私有题干快照
+PASS 管理员统计不泄露私有题库
+PASS 另一学生记录不泄露私有题干快照
+PASS 另一学生统计不泄露私有题库
+PASS 本人可编辑和停用私有题
+PASS 管理列表保留停用题
+PASS 练习列表不含停用题
+PASS 停用题本人仍可编辑
+PASS 停用题重新导入仍可去重
+PASS 本人可删除无历史私有题
+PASS 有历史私有题仍受保护
+PASS 可读取 /api/banks
+PASS 学生可单独新建私有题库
+PASS 本人可删除空私有题库
+PASS 可读取 /api/banks
+PASS 管理员也不能窥看学生私有库
+PASS 可读取 /api/banks
+PASS 学生看不到管理员私有库
+PASS 共享题库仍可由管理员维护
+PASS 学生仍可查看共享题目
+PASS 学生不能偷看共享答案
+PASS 学生管理筛选不能混入共享题
+PASS 学生不能修改共享题目
+PASS 学生不能搬走共享题目
+PASS 可读取 /api/banks
+PASS 再次初始化不清除私有题库及历史
+PASS 仍为六表七外键
+{"passed": 114, "database": "exam_drill_private_check_09b6ea99"}

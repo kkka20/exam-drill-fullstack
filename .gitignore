@@ -1,0 +1,16 @@
+.workbuddy/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+__pycache__/
+*.pyc
+.runtime/
+.env
+backend/db_config.py
+docs/.render/
+dist/
+.screenshots/
+.pytest_cache/
+.venv/
+node_modules/
