@@ -6,7 +6,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parent.parent
 EXCLUDED_DIRECTORIES = {".git", ".runtime", ".render", "__pycache__", ".screenshots",
-                        ".venv", "venv", "node_modules", "dist", ".pytest_cache", ".workbuddy"}
+                        ".venv", "venv", "node_modules", "dist", "target", ".pytest_cache", ".workbuddy"}
 EXCLUDED_FILES = {"db_config.py", ".env", ".DS_Store", "Thumbs.db"}
 
 

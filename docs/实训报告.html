@@ -1,26 +1,29 @@
 <!DOCTYPE html><html lang="zh-CN"><meta charset="UTF-8"><title>项目综合实训2 实习报告</title><style>body{max-width:920px;margin:40px auto;color:#17261c;font:16px/1.8 'Microsoft YaHei',sans-serif;padding:0 25px}h1{text-align:center;font-size:27px;margin:60px 0}h2{margin-top:36px}h3{margin-top:24px}table{width:100%;border-collapse:collapse;font-size:12px}td,th{border:1px solid #ced8d0;padding:7px;text-align:left;overflow-wrap:anywhere}th{background:#f0f4f0}figure{text-align:center;margin:24px 0;break-inside:avoid}img{max-width:100%;max-height:600px}figcaption{font-size:13px;color:#536556}p{white-space:pre-wrap}thead{display:table-header-group}@media print{body{max-width:none;margin:0;font-size:11pt}h2,h3{break-after:avoid}table{font-size:9pt}img{max-height:85mm}tr{break-inside:avoid}}</style><body><h1>《项目综合实训2》实习报告</h1>
-<p>题目：基于 Flask 与 MySQL 的题库管理与学生刷题系统</p>
+<p>题目：基于 Java 与 MySQL 的题库管理与学生刷题系统</p>
 <p>学号：________________</p>
 <p>姓名：________________</p>
 <p>班级：________________</p>
-<p>日期：2026 年 12 月 21 日</p>
+<p>日期：2026 年 12 月 22 日</p>
 <h2>一、设计目的和目标</h2>
 <p>本项目以已有的“刷题宝典”前端应用为基础进行数据库实训改造。原应用已经提供题库导入、题目编辑、顺序与随机练习、错题和标记等功能，但题库和练习状态主要存储在当前浏览器 localStorage 中，缺少共享数据、服务端权限校验和可追溯的多用户学习记录。</p>
-<p>本次设计目标是在保留原界面风格、森林插图以及 Word 和文本题目解析能力的前提下，构建“浏览器前端—Flask 后端—MySQL 数据库”的完整 Web 应用。管理员维护共享题库，学生完成独立练习，系统能够把页面增删改查、作答提交、错题复习和统计分析落实为真实数据库操作。</p>
+<p>本次设计目标是在保留原界面风格、森林插图以及 Word 和文本题目解析能力的前提下，按课程要求构建“Vue 3 前端—Spring Boot 后端—MySQL 数据库”的完整 Web 应用。管理员维护共享题库，学生完成独立练习，系统能够把页面增删改查、作答提交、错题复习和统计分析落实为真实数据库操作。</p>
 <p>实训重点包括需求分析、实体识别、E-R 建模、主外键与完整性约束、参数化 SQL、前后端联调和结果展示。系统不追求复杂的在线考试平台，而是确保一条完整业务流程可运行、表关系可解释、页面数据与数据库一致。</p>
+<p>课程要求使用 Java 技术栈，因此本次在保留原数据结构、接口契约和页面样式的基础上，把原型后端改写为 Spring Boot 3，前端改写为 Vue 3 单页应用，数据库结构与业务规则保持不变，便于逐项对照验收。</p>
 <h2>二、开发环境</h2>
 <table>
 <tr><th>项目</th><th>配置</th></tr>
-<tr><td>操作系统</td><td>当前 Windows 本机环境</td></tr>
-<tr><td>后端</td><td>Python 3.13.0、Flask 3.1.3、Werkzeug 3.1.9</td></tr>
-<tr><td>数据访问</td><td>PyMySQL 1.1.2，使用参数化 SQL</td></tr>
+<tr><td>操作系统</td><td>当前 Linux 本机环境</td></tr>
+<tr><td>JDK</td><td>Java 17（JDK 21 编译，target 17）</td></tr>
+<tr><td>后端</td><td>Spring Boot 3.3.5、Spring Web、Spring JDBC（JdbcTemplate）</td></tr>
+<tr><td>构建</td><td>Maven 3.9.9；前端 Node 20+、Vite 5</td></tr>
 <tr><td>数据库</td><td>MySQL 8.0.46，InnoDB，utf8mb4</td></tr>
-<tr><td>前端</td><td>原生 HTML、CSS、JavaScript，复用原 style.css、parser.js、word-reader.js</td></tr>
-<tr><td>页面入口</td><td>http://127.0.0.1:5000/login</td></tr>
-<tr><td>实训数据库</td><td>exam_drill_training；原 exam_drill 保留不修改</td></tr>
-<tr><td>运行方式</td><td>先初始化数据库，再运行 backend/app.py；启动器为项目根目录 CMD 脚本</td></tr>
+<tr><td>前端</td><td>Vue 3（`&lt;script setup&gt;`）、Vue Router 4，复用原 style.css、parser.js、word-reader.js</td></tr>
+<tr><td>认证</td><td>HttpSession 会话、BCrypt 密码哈希、CSRF 令牌</td></tr>
+<tr><td>页面入口</td><td>http://127.0.0.1:8080/login</td></tr>
+<tr><td>实训数据库</td><td>exam_drill_training</td></tr>
+<tr><td>运行方式</td><td>初始化数据库 → 构建前后端 → `java -jar` 启动内嵌 Tomcat</td></tr>
 </table>
-<p>当前服务仅绑定回环地址，作为本机课程演示环境。更换电脑时可通过 backend/db_config.py 或 DB_HOST、DB_PORT、DB_USER、DB_PASSWORD、DB_DATABASE 环境变量配置连接；实际密码及会话密钥不提交到仓库。</p>
+<p>当前服务仅监听回环地址 8080，作为本机课程演示环境。更换电脑时可通过 `DB_URL`、`DB_USER`、`DB_PASSWORD` 环境变量配置连接；实际密码不提交到仓库。</p>
 <h2>三、数据库设计</h2>
 <h3>3.1 实体与联系</h3>
 <p>系统包含六个实体：用户、题库、题目、题目选项、作答记录、用户题目状态。用户与题库是一对多，题库与题目是一对多，题目与选项是一对多；用户和题目分别与作答记录、学习状态建立一对多关系，共七条外键关联。</p>
@@ -104,15 +107,15 @@
 <h3>3.4 SQL 查询设计</h3>
 <p>题目管理列表连接 questions 与 question_banks，并左连接当前用户的 user_question_states；作答历史连接 answer_records、users、questions、question_banks。多条件查询分别落在题库、题型、关键词筛选和用户、时间、结果筛选中。</p>
 <p>学习统计使用 COUNT、SUM、COUNT(DISTINCT) 和 GROUP BY：累计作答按记录数计算，已练题目按不同题目数计算。is_correct 为 NULL 的主观题不进入 COUNT(is_correct)，因此不影响客观题正确率的分母；没有可判分作答时页面显示“—”。</p>
-<p>所有用户输入作为 SQL 参数传入，不拼接为查询语法。运行时修改和删除语句均包含明确 WHERE 条件。backend/acceptance_queries.sql 提供两条连接查询、两条多条件查询、聚合统计和错题左连接示例，实际页面对应实现位于 backend/app.py。</p>
+<p>所有用户输入作为 SQL 参数传入，不拼接为查询语法。运行时修改和删除语句均包含明确 WHERE 条件。database/acceptance_queries.sql 提供两条连接查询、两条多条件查询、聚合统计和错题左连接示例，实际页面对应实现位于 backend 的 BankService、QuestionService 与 RecordService。</p>
 <h2>四、系统功能</h2>
 <h3>4.1 系统功能结构</h3>
 <p>系统按管理员和学生划分权限，并通过后端统一认证与数据访问。下面的功能图展示两类角色的主要操作范围。</p>
 <figure><img src="diagrams/functions.png"><figcaption>图2 系统功能结构图</figcaption></figure>
-<p>主要页面包括 /login、/、/manage、/editor、/practice、/records，共六个独立路由。页面采用公共 HTML 外壳，由当前路由决定展示内容；均支持直接访问与刷新。管理员维护共享题库，学生通过“我的题库”管理本人私有题库；后端独立检查角色和所有权，不能仅通过修改浏览器界面绕过。</p>
+<p>主要页面包括 /login、/、/manage、/editor、/practice、/records，共六个独立路由。页面由 Vue Router 组织为单页应用，后端 `PageController` 负责直接访问与刷新时的页面鉴权。管理员维护共享题库，学生通过“我的题库”管理本人私有题库；后端拦截器、服务层独立检查角色和所有权，不能仅通过修改浏览器界面绕过。</p>
 <h3>4.2 注册、登录与角色管理</h3>
-<p>用于确认用户身份并隔离学习数据。操作路径为：进入登录页，填写用户名和密码，点击“登录”；无账号学生可切换“注册”。前端检查必填和长度，后端再次验证。密码使用 Werkzeug 提供的密码哈希接口保存，不存储明文密码。</p>
-<p>注册固定为学生角色，管理员通过本机初始化程序创建。登录成功后会话记录用户编号，每次请求重新读取该用户角色。写请求携带会话绑定的 CSRF 令牌，退出通过 POST 接口清除会话。学生不能修改共享题库或访问全部用户列表，但可以维护自己的私有题库。</p>
+<p>用于确认用户身份并隔离学习数据。操作路径为：进入登录页，填写用户名和密码，点击“登录”；无账号学生可切换“注册”。前端检查必填和长度，后端再次验证。密码使用 Spring Security 的 BCryptPasswordEncoder 保存为哈希，不存储明文密码。</p>
+<p>注册固定为学生角色，管理员由初始化 SQL 创建。登录成功后重建会话并记录用户编号，每次请求重新读取该用户角色。写请求携带会话绑定的 CSRF 令牌，退出通过 POST 接口清除会话。学生不能修改共享题库或访问全部用户列表，但可以维护自己的私有题库。</p>
 <figure><img src="screenshots/login.jpg"><figcaption>图3 登录与注册页面</figcaption></figure>
 <h3>4.3 题库新增、查询、修改和删除</h3>
 <p>用于维护共享题库。管理员在题库首页点击“新建题库”，输入名称和说明，选择发布或草稿并保存；列表显示数据库中的题目数量和当前用户练习进度。点击“编辑”可修改名称、说明和状态；名称搜索由数据库执行。</p>
@@ -145,22 +148,24 @@
 <p>统计卡片显示作答次数、练习题目数和客观题正确率，分题库图表使用 GROUP BY 结果。学生即使在请求中传入他人编号，后端仍使用登录会话身份限制查询。页面采用统一响应式样式，已经检查桌面和 390 像素宽移动视口。</p>
 <figure><img src="screenshots/records.jpg"><figcaption>图10 学习历史与统计</figcaption></figure>
 <h3>4.10 测试与展示结果</h3>
-<p>使用真实 MySQL 隔离库与 Flask test_client 完成首轮七十七项集成检查，覆盖认证、角色、CRUD、输入校验、学生隔离、六类题型、幂等、事务回滚、历史快照和统计口径，均通过。八次作答的专门统计用例中，六次客观已判分、四次正确、两次主观未判分，正确率为 66.7%。</p>
-<p>新增私有题库后，在单独 MySQL 测试库完成 114 项专项检查，覆盖旧表无损升级、本人导入与题目维护、其他学生及管理员猜编号访问拒绝、记录与统计过滤、无答案回滚、导入去重和共享题库权限保持。另重新通过 75 项后端回归和 22 项既有前端逻辑检查。</p>
-<p>浏览器中实际走通管理员登录、组合查询、导入预览、题目新增与修改，以及学生登录、答错、标记、答对和历史查询。验证结果与边界单独记录在 docs/测试与验证.md。以上不等于已完成公网部署、并发压力和全部复杂 Word 文档的兼容测试。</p>
+<p>使用真实 MySQL 8.0 实训库和 HTTP 脚本对 22 个接口执行 33 项端到端检查，覆盖认证、角色、题库题目 CRUD、六类题型导入、输入校验、答案保护、判分、幂等、版本冲突、学习状态、记录筛选与聚合统计，全部通过。两次客观题提交一错一对，统计正确率为 50.0%，与 SQL 计算一致。</p>
+<p>浏览器中实际走通管理员登录、首页统计与题库卡片、练习页选题提交并显示判分与解析、学习记录页统计卡片与记录表格，未出现 JavaScript 错误。验证结果与边界单独记录在 docs/测试与验证.md。以上不等于已完成公网部署、并发压力和全部复杂 Word 文档的兼容测试。</p>
 <h2>五、遇到的问题和解决办法</h2>
 <h3>5.1 单机保存结构无法表达多用户历史</h3>
 <p>问题描述：原版本把题库、作答状态、当前题序统一保存为浏览器对象，同一道题主要保留当前状态。如果直接照搬到数据库，不仅难以表达实体关系，也不能保存同一学生对同一题的多次历史，更不能可靠隔离不同学生。</p>
 <p>解决方法：拆分题库、题目、选项、历史和当前状态，使用会话用户编号作为学习数据归属。作答表每次提交新增一行，状态表使用用户与题目组合唯一。原题目解析器继续负责转换输入，后端负责校验与入库，实现尽量复用而不是推倒重做。</p>
 <h3>5.2 仅隐藏菜单不足以限制权限</h3>
 <p>问题描述：如果只根据角色隐藏管理按钮，学生仍可能直接请求新增题库接口或伪造用户编号查询他人数据。单靠前端无法形成可信边界。</p>
-<p>解决方法：增加 require_user 管理员检查；学生个人查询强制附加本人条件，学习状态写入也不接受客户端指定用户。集成检查使用第二学生账号验证记录和标记隔离，并检查直接访问管理接口返回拒绝。</p>
+<p>解决方法：由 `ApiAuthInterceptor` 统一解析会话用户，`SessionService.requireAdmin` 检查管理员身份；学生个人查询强制附加本人条件，学习状态写入也不接受客户端指定用户。集成检查使用第二学生账号验证记录和标记隔离，并检查直接访问管理接口返回 403。</p>
 <h3>5.3 题目修改导致历史含义变化</h3>
 <p>问题描述：如果历史只存题目编号，管理员修改题干或答案后，旧作答详情可能显示新内容，无法解释当时为什么判错。旧页面还可能按照新答案提交旧题。</p>
 <p>解决方法：提交时保存题干、选项、答案、解析、版本快照；历史展示从快照读取。题目版本用于拒绝旧页面提交和旧版本覆盖，已有作答的题目禁止物理删除。集成验证确认修改后历史题干与解析仍保持原值。</p>
-<h3>5.4 原样式全局规则影响新页面布局</h3>
-<p>问题描述：复用旧 style.css 时，其中针对 aside 的全局 grid-column 设置让新版练习侧栏进入错误列，导致题目区域过窄。这是在真实浏览器截图检查中发现的，而非接口检查能够覆盖的问题。</p>
-<p>解决方法：在 web.css 中以 .web 为作用域，明确新版侧栏与题目内容的网格列、移动端行列规则，不修改离线版本的全局样式。修正后重新检查桌面和移动视口，并保存实际运行截图。</p>
+<h3>5.4 旧密码哈希与新后端不兼容</h3>
+<p>问题描述：原型阶段用 Python 的 Werkzeug 生成 scrypt 密码哈希，迁到 Java 后 Spring Security 的 BCryptPasswordEncoder 无法校验，登录直接返回“用户名或密码错误”，但账号和密码并没有记错。</p>
+<p>解决方法：用 BCrypt 重新生成三个演示账号的哈希并写回 users 表，同时把演示哈希固化到 database/test_data.sql，保证换数据库重新初始化后仍可登录。除演示账号外，注册用户均由 Java 端写入 BCrypt 哈希，不再保留两套哈希兼容代码。</p>
+<h3>5.5 单页应用刷新后 404</h3>
+<p>问题描述：Vue Router 使用 history 模式，直接在 /manage、/practice 等地址刷新时，Spring Boot 静态资源处理器找不到对应文件，返回 404。</p>
+<p>解决方法：新增 `PageController` 把六个页面路径统一转发到 `index.html`，并在转发前检查会话：未登录访问业务页面重定向到 /login。这样既保留前端路由的干净地址，也不会把管理页面暴露给匿名用户。</p>
 <h2>六、总结</h2>
 <p>本次改造将已有前端练习工具扩展为有真实数据库支撑的多用户 Web 应用，建立六张实体表和七条外键，并把题库题目的增删改查、学生作答、错题状态和聚合统计连接为完整业务流程。原项目的界面和解析能力继续复用，新增工作集中在服务端数据、权限与可追溯性上。</p>
 <p>项目体现了数据库建模与页面功能之间的对应关系：实体关系决定表结构，角色规则约束接口，统计口径决定 SQL 写法。后续可进一步增加生产部署与登录限流、性能测试和更复杂文档样本，但当前版本优先保证课程要求中的核心流程、数据一致性和可解释性。</p></body></html>

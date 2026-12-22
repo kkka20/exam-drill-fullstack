@@ -1,6 +1,5 @@
 import html
 import re
-import sys
 from pathlib import Path
 
 from docx import Document
@@ -12,16 +11,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "backend"))
-from settings import database_config
-import pymysql
-
-
 DOCS = ROOT / "docs"
 DIAGRAMS = DOCS / "diagrams"
-TABLES = ["users", "question_banks", "questions", "question_options", "answer_records", "user_question_states"]
-NAMES = {"users": "用户表", "question_banks": "题库表", "questions": "题目表",
-         "question_options": "选项表", "answer_records": "作答记录表", "user_question_states": "学习状态表"}
 
 
 def font(size, bold=False):
@@ -59,6 +50,9 @@ def relation(draw, points, label, at):
 
 
 def diagrams():
+    """E-R 图与功能图已生成，存在时直接复用，避免依赖特定平台字体。"""
+    if (DIAGRAMS / "er.png").exists() and (DIAGRAMS / "functions.png").exists():
+        return
     DIAGRAMS.mkdir(parents=True, exist_ok=True)
     image = Image.new("RGB", (1660, 1170), "#f7faf7")
     draw = ImageDraw.Draw(image)
@@ -116,38 +110,13 @@ def diagrams():
 
 
 def dictionary():
-    connection = pymysql.connect(**database_config(), cursorclass=pymysql.cursors.DictCursor)
-    parts = []
-    try:
-        with connection.cursor() as cursor:
-            cursor.execute("SELECT TABLE_NAME,COLUMN_NAME,REFERENCED_TABLE_NAME,REFERENCED_COLUMN_NAME "
-                           "FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA=%s "
-                           "AND REFERENCED_TABLE_NAME IS NOT NULL", (database_config()["database"],))
-            references = {(row["TABLE_NAME"], row["COLUMN_NAME"]):
-                          row["REFERENCED_TABLE_NAME"] + "." + row["REFERENCED_COLUMN_NAME"] for row in cursor.fetchall()}
-            for table in TABLES:
-                cursor.execute("SELECT COLUMN_NAME,COLUMN_TYPE,IS_NULLABLE,COLUMN_KEY,COLUMN_DEFAULT,COLUMN_COMMENT "
-                               "FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=%s AND TABLE_NAME=%s "
-                               "ORDER BY ORDINAL_POSITION", (database_config()["database"], table))
-                parts.append(f"### {table}：{NAMES[table]}\n\n| 字段 | 数据类型 | 可空 | 键或引用 | 默认值 | 字段含义 |\n| --- | --- | --- | --- | --- | --- |")
-                for row in cursor.fetchall():
-                    key = "PK" if row["COLUMN_KEY"] == "PRI" else "UNIQUE" if row["COLUMN_KEY"] == "UNI" else ""
-                    if (table, row["COLUMN_NAME"]) in references:
-                        key = "FK → " + references[table, row["COLUMN_NAME"]]
-                    default = "无" if row["COLUMN_DEFAULT"] is None else str(row["COLUMN_DEFAULT"])
-                    if row["COLUMN_NAME"] == "id":
-                        default = "自增"
-                    parts.append("| " + " | ".join([row["COLUMN_NAME"], row["COLUMN_TYPE"],
-                                                       "是" if row["IS_NULLABLE"] == "YES" else "否",
-                                                       key or "—", default, row["COLUMN_COMMENT"]]) + " |")
-                parts.append("")
-    finally:
-        connection.close()
-    result = "\n".join(parts)
-    design = "# 数据库设计与数据字典\n\n六张表、七条外键。此文件从实际 MySQL 表结构生成。\n\n![数据库 E-R 图](diagrams/er.png)\n\n" + result
-    design += "\n## 复合唯一约束\n\n- question_options(question_id, option_label)：每题选项字母唯一。\n- answer_records(user_id, request_id)：提交幂等。\n- user_question_states(user_id, question_id)：每用户每题一份当前状态。\n\n## 其他约束与语义\n\n选择题正确答案存选项表，不在题目表重复；作答快照保留提交时内容，属于历史凭据。主键、外键、非空、唯一、默认值及 CHECK 约束参见 backend/schema.sql。\n"
-    (DOCS / "数据库设计.md").write_text(design, encoding="utf-8")
-    return result
+    """数据字典以 docs/数据库设计.md 为准，报告直接复用该节内容。"""
+    design = (DOCS / "数据库设计.md").read_text(encoding="utf-8")
+    start = design.find("### users")
+    end = design.find("## 复合唯一约束")
+    if start < 0 or end < 0:
+        raise SystemExit("docs/数据库设计.md 缺少数据字典章节，请先更新该文件")
+    return design[start:end].strip()
 
 
 def set_font(style, size):
