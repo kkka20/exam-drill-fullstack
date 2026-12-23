@@ -8,7 +8,7 @@
 | --- | --- |
 | 后端 | Java 17、Spring Boot 3.3.5、Spring JDBC（JdbcTemplate）、Maven 3.9 |
 | 数据库 | MySQL 8.0，六张表、七条外键，InnoDB / utf8mb4 |
-| 前端 | Vue 3（`<script setup>`）、Vue Router 4、Vite 5、Node 20+ |
+| 前端 | Vue 3（`<script setup>`）、Vue Router 4、Vite 5、Node 24（按教师要求） |
 | 认证 | HttpSession + BCrypt 密码哈希 + CSRF 令牌 |
 
 ## 快速开始
@@ -16,15 +16,15 @@
 1. 启动 MySQL 8.0，创建并初始化实训库：
 
    ```bash
-   mysql -h127.0.0.1 -P3306 -uroot -p -e "CREATE DATABASE IF NOT EXISTS exam_drill_training DEFAULT CHARSET utf8mb4"
-   mysql -h127.0.0.1 -P3306 -uroot -p exam_drill_training < database/schema.sql
-   mysql -h127.0.0.1 -P3306 -uroot -p exam_drill_training < database/test_data.sql
+   mysql -h127.0.0.1 -P3307 -uroot -p -e "CREATE DATABASE IF NOT EXISTS exam_drill_training DEFAULT CHARSET utf8mb4"
+   mysql -h127.0.0.1 -P3307 -uroot -p exam_drill_training -e "SOURCE database/schema.sql;"
+   mysql -h127.0.0.1 -P3307 -uroot -p exam_drill_training -e "SOURCE database/test_data.sql;"
    ```
 
 2. 构建（前端产物会打进 jar；仓库已带构建好的 jar 时可跳过）：
 
    ```bash
-   cd frontend && npm install && npm run build && cd ..
+   cd frontend && npm ci && npm run build && cd ..
    cd backend && mvn -DskipTests package && cd ..
    ```
 
@@ -59,6 +59,8 @@ exam-drill-fullstack/
 ```
 
 [本轮项目检查与整理记录](docs/项目检查与整理.md)
+
+[练习流程优化与复核记录](docs/本轮优化与验收.md)
 
 ## 资料导航
 

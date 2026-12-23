@@ -19,6 +19,7 @@ const bankForm = reactive({ id: null, name: '', description: '', status: 'publis
 
 const isAdmin = computed(() => session.user?.role === 'admin');
 const editableBanks = computed(() => banks.value.filter(canManage));
+const bookColors = ['#536d82', '#ad674f', '#808466', '#a17d46'];
 const today = new Date().toLocaleDateString('zh-CN', {
   year: 'numeric', month: 'long', day: 'numeric', weekday: 'long'
 });
@@ -130,18 +131,22 @@ async function afterImport() {
 
   <template v-else>
     <section class="home-hero">
-      <img class="scene" src="/assets/forest.svg" alt="">
       <div class="hero-copy">
-        <div class="hero-date">{{ today }}</div>
-        <h1>今天，<span>刷点题</span>吧！</h1>
+        <div class="hero-date"><span aria-hidden="true"></span>{{ today }}</div>
+        <h1>把知识，<br>慢慢变成<span>底气。</span></h1>
         <p>
-          {{ session.user?.username }}，欢迎回来。
-          {{ isAdmin ? '管理优质题库，让学习有据可循。' : '每一次认真练习，都在靠近更好的自己。' }}
+          {{ session.user?.username }}，欢迎回到你的自习室。<br>
+          不必着急，把今天的这一题学明白。
         </p>
         <div class="hero-actions">
-          <router-link class="primary-btn" to="/practice?scope=wrong">复习我的错题 →</router-link>
-          <router-link to="/records">查看学习记录</router-link>
+          <router-link class="primary-btn" to="/practice">开始今日练习 <span aria-hidden="true">↗</span></router-link>
+          <router-link class="hero-secondary" to="/practice?scope=wrong">复习我的错题 <span aria-hidden="true">→</span></router-link>
         </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <span class="art-caption">A QUIET MOMENT, A BRIGHTER MIND.</span>
+        <img src="/assets/study-corner.svg" alt="" width="560" height="400">
+        <span class="art-edition">THE STUDY JOURNAL <i>✳</i> VOL. 01</span>
       </div>
     </section>
 
@@ -155,11 +160,12 @@ async function afterImport() {
       </div>
     </div>
 
-    <section>
+    <section class="library-section">
       <div class="page-heading">
         <div>
-          <h2>{{ isAdmin ? '题库管理' : '发现题库' }} <span class="badge">{{ banks.length }} 个题库</span></h2>
-          <p>共享题库可共同练习；私有题库仅自己可见，学习进度独立保存。</p>
+          <div class="eyebrow">YOUR COLLECTION</div>
+          <h2>知识书架 <span class="collection-count">{{ String(banks.length).padStart(2, '0') }}</span></h2>
+          <p>共享的知识，私藏的笔记。每一本，都值得慢慢翻开。</p>
         </div>
         <div class="actions">
           <button class="mini-btn" type="button" @click="showImport = true">
@@ -171,32 +177,45 @@ async function afterImport() {
         </div>
       </div>
 
-      <form class="toolbar" @submit.prevent="load">
-        <label class="grow">搜索题库
-          <input v-model="search" maxlength="100" placeholder="输入题库名称…">
+      <form class="toolbar library-search" @submit.prevent="load">
+        <label class="grow search-field">
+          <span class="sr-only">搜索题库</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <input v-model="search" aria-label="搜索题库" maxlength="100" placeholder="找找今天想学的内容…">
         </label>
         <button class="mini-btn" type="submit">搜索</button>
-        <button class="mini-btn" type="button" @click="search = ''; load()">重置</button>
+        <button class="text-btn" type="button" @click="search = ''; load()">重置</button>
+        <span class="shelf-note">一题一页，慢慢积累。</span>
       </form>
 
       <div v-if="loading" class="panel empty">正在读取数据库，请稍候…</div>
       <div v-else class="lib-grid">
-        <article v-for="bank in banks" :key="bank.id" class="panel bank-card">
-          <div class="actions">
-            <div class="cover">▤</div>
+        <article v-for="(bank, bankIndex) in banks" :key="bank.id" class="panel bank-card"
+                 :style="{ '--book-accent': bookColors[bankIndex % bookColors.length] }">
+          <div class="book-topline">
+            <span class="book-volume">VOL. {{ String(bankIndex + 1).padStart(2, '0') }}</span>
             <span class="badge" :class="{ draft: bank.status === 'draft' && bank.visibility === 'shared' }">
               {{ badge(bank) }}
             </span>
           </div>
-          <div>
-            <h3>{{ bank.name }}</h3>
-            <p>{{ bank.description || '暂未填写题库说明' }}</p>
+          <div class="book-content">
+            <div class="book-symbol" aria-hidden="true">
+              <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 9c5-1 9 0 12 3 3-3 7-4 12-3v22c-5-1-9 0-12 3-3-3-7-4-12-3Z"/><path d="M20 12v22M12 15l4 1m-4 4 4 1m8-5 4-1m-4 6 4-1"/></svg>
+            </div>
+            <div class="book-description">
+              <h3>{{ bank.name }}</h3>
+              <p>{{ bank.description || '暂未填写题库说明' }}</p>
+            </div>
           </div>
           <div class="bank-meta">
             <span>{{ bank.question_count }} 道题 · 已练 {{ bank.practiced_count }} 道</span>
-            <span>{{ bank.creator }}</span>
+            <span>由 {{ bank.creator }} 整理</span>
           </div>
-          <div class="actions">
+          <div class="book-progress" role="progressbar" :aria-label="`${bank.name}练习进度`"
+               :aria-valuenow="Number(bank.practiced_count)" :aria-valuemax="Number(bank.question_count) || 1" aria-valuemin="0">
+            <span :style="{ width: `${bank.question_count ? Math.min(100, bank.practiced_count / bank.question_count * 100) : 0}%` }"></span>
+          </div>
+          <div class="actions book-actions">
             <router-link v-if="bank.status === 'published'" class="primary-btn" :to="`/practice?bank_id=${bank.id}`">
               开始练习 →
             </router-link>

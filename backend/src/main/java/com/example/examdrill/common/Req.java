@@ -47,7 +47,8 @@ public final class Req {
 
     public static Integer version(Object raw) {
         if (raw instanceof Integer || raw instanceof Long || raw instanceof Short) {
-            return ((Number) raw).intValue();
+            long value = ((Number) raw).longValue();
+            return value > 0 && value <= Integer.MAX_VALUE ? (int) value : null;
         }
         if (raw instanceof String text && text.matches("[0-9]{1,9}")) {
             return Integer.parseInt(text);
@@ -57,7 +58,7 @@ public final class Req {
 
     /** 页码与每页数量，每页最多 100 条。 */
     public static Page page(String pageRaw, String sizeRaw) {
-        int page = (int) id(pageRaw == null ? "1" : pageRaw, "页码");
+        int page = (int) Math.min(id(pageRaw == null ? "1" : pageRaw, "页码"), Integer.MAX_VALUE);
         int size = (int) Math.min(id(sizeRaw == null ? "20" : sizeRaw, "每页数量"), 100);
         return new Page(page, size);
     }

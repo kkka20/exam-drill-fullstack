@@ -6,7 +6,8 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parent.parent
 EXCLUDED_DIRECTORIES = {".git", ".runtime", ".render", "__pycache__", ".screenshots",
-                        ".venv", "venv", "node_modules", "dist", "target", ".pytest_cache", ".workbuddy"}
+                        ".venv", "venv", "node_modules", "dist", "target", ".pytest_cache", ".workbuddy",
+                        ".agents", ".aws", ".codex", ".trae-html-share-packages"}
 EXCLUDED_FILES = {"db_config.py", ".env", ".DS_Store", "Thumbs.db"}
 
 
@@ -36,7 +37,7 @@ def package(output=None):
             archive.write(source, "exam-drill/" + relative.as_posix())
             count += 1
     print(f"打包完成：{destination}")
-    print(f"共 {count} 个文件；不包含数据库密码、会话密钥、Git 历史、运行缓存或本机数据库内容。")
+    print(f"共 {count} 个文件；已排除本机配置目录、Git 历史、依赖与构建缓存；提交前请复核源码中的演示配置。")
     return destination
 
 

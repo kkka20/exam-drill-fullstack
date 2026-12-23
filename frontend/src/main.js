@@ -4,6 +4,7 @@ import App from './App.vue';
 import { loadSession } from './session';
 import './styles/base.css';
 import './styles/app.css';
+import './styles/study-theme.css';
 
 const router = createRouter({
   history: createWebHistory(),

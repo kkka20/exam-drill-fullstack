@@ -29,7 +29,7 @@ export async function api(path, method = 'GET', data) {
     throw new Error('无法连接服务器，请检查后端是否正在运行。');
   }
   const result = await response.json().catch(() => ({ ok: false, msg: '服务器返回格式异常' }));
-  if (response.status === 401) {
+  if (response.status === 401 && path !== '/api/login') {
     location.assign('/login');
     throw new Error('登录已失效，请重新登录');
   }

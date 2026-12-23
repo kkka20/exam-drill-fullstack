@@ -1,9 +1,10 @@
 :root{
-  --ink:#1c352e;--muted:#687d76;--brand:#146d53;--brand-d:#105741;--brand-l:#e5f5ed;
-  --line:#e1e9e4;--paper:#fff;--bg:#f6f8f5;--ok:#16805a;--bad:#c3463c;--warn:#a96811;
-  --ok-bg:#e7f8ee;--bad-bg:#fff0ec;--radius:20px;--shadow:0 4px 12px #204b3505,0 1px 2px #204b3504;
-  --width:1120px;--gutter:clamp(18px,5vw,70px);
-  font:15px/1.6 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --ink:#293b49;--muted:#787a76;--brand:#ae563d;--brand-d:#91432f;--brand-l:#f4e7dc;
+  --line:#e4ddd1;--paper:#fffdf8;--bg:#f6f2eb;--ok:#457362;--bad:#b54b45;--warn:#956b30;
+  --ok-bg:#edf4ee;--bad-bg:#fbefeb;--radius:16px;--shadow:0 4px 18px #42362205,0 1px 2px #42362204;
+  --width:1180px;--gutter:clamp(18px,5vw,70px);
+  --serif:"Noto Serif CJK SC","Songti SC","SimSun",Georgia,serif;
+  font:14px/1.7 "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums;accent-color:var(--brand);
 }
 *{box-sizing:border-box;margin:0;padding:0}

@@ -378,7 +378,7 @@ public class QuestionService {
 
     @Transactional
     public void changeState(long questionId, Map<String, Object> data, SessionUser user) {
-        Map<String, Object> item = questionById(questionId, false, false, false, user);
+        Map<String, Object> item = questionById(questionId, false, true, false, user);
         if (data.isEmpty() || !STATE_FIELDS.containsAll(data.keySet())) {
             throw new ApiException("只允许修改错题、标记、掌握状态或草稿");
         }
@@ -387,6 +387,10 @@ public class QuestionService {
             String field = entry.getKey();
             Object value = entry.getValue();
             if ("draft".equals(field)) {
+                if (value != null && (!(value instanceof Map<?, ?> draft)
+                        || !item.get("version").equals(Req.version(draft.get("version"))))) {
+                    throw new ApiException("题目已经更新，请重新载入后保存草稿", 409);
+                }
                 if (value != null && JsonSupport.stringify(value).length() > 20000) {
                     throw new ApiException("草稿过长");
                 }
